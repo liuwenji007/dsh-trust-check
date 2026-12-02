@@ -16,7 +16,8 @@ Each release lists **Affects catalog results** first: anything that can change w
 
 #### 其他
 
-无。
+- **新增俄语 README（`README.ru.md`）与 `UI_ru` 词典**：三个 README 互相链接；词典与 `UI_zh` 键位一一对应，经 `ctx.locale.register(NS, 'ru', UI_ru)` 注册，宿主把 `ru` 列入 `LOCALE_IDS` 后自动生效。
+- **设置分区标题跟随当前语言**：标题改为读取 `getLocale()` 快照，而不是首次构建导航时仍为空的 `language`；设置分区在 `locale/change` 上重新注册，导航行不再停在该分区首次读取时的语言。
 
 ### English
 
@@ -26,7 +27,8 @@ None.
 
 #### Other
 
-None.
+- **Russian README (`README.ru.md`) and a `UI_ru` dictionary**: the three READMEs link to each other; the dictionary mirrors `UI_zh` key for key and is registered with `ctx.locale.register(NS, 'ru', UI_ru)`, so it becomes active once the host lists `ru` in `LOCALE_IDS`.
+- **Settings section label follows the live locale**: the label now reads the `getLocale()` snapshot instead of `language`, which is still empty while the nav is first built, and the section is re-registered on `locale/change`, so its nav row no longer keeps the language it was first read in.
 
 ## 0.2.8 — 2026-11-27
 
