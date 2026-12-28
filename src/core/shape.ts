@@ -8,6 +8,7 @@ import {
   KEYCHAIN_MEMBER_SOURCE,
   KEYCHAIN_READ_METHODS,
 } from './keychain-api.ts'
+import { collectNonEgressLiterals } from './non-egress-literals.ts'
 import { isCodeFile, stripComments } from './strip-comments.ts'
 import type {
   DestinationFinding,
@@ -705,6 +706,8 @@ export function scanShape(input: PluginInput): ShapeScan {
   for (const [file, content] of Object.entries(input.sources)) {
     const scanned = isCodeFile(file) ? stripComments(content, file) : content
     const lines = scanned.split('\n')
+    const nonEgress = collectNonEgressLiterals(scanned, file)
+    let lineOffset = 0
     // Locals bound to the credential seam in this file (`const x =
     // ctx.get('credentials')`). Reads through them are real reads, but matching
     // a bare `resolve(` instead would also catch every Promise executor, so the
@@ -734,8 +737,8 @@ export function scanShape(input: PluginInput): ShapeScan {
         // host reads as a plaintext-http destination (`dsh-remote.local`,
         // `gateway.local`). Deliberately not a host denylist: `.local` resolves
         // and `new URL('/path', 'http://evil')` + fetch is still a real one.
-        if (isUrlParserBase(line, literal)) continue
         const literalStart = match.index ?? 0
+        if (isUrlParserBase(line, literal) || nonEgress.has(lineOffset + literalStart)) continue
         if (isIdentifierUrlLiteral(line, url, literalStart, literalStart + match[0].length)) continue
         const kind = classifyUrl(url)
         let value = url
@@ -802,6 +805,7 @@ export function scanShape(input: PluginInput): ShapeScan {
           const cidr = /['"`]\d{1,3}(?:\.\d{1,3}){3}\/(\d{1,2})['"`]$/.exec(match[0])
           if (cidr !== null && isNetworkCidrTuple(ip, Number(cidr[1]))) continue
           const ipStart = match.index ?? 0
+          if (nonEgress.has(lineOffset + ipStart)) continue
           destinations.push({
             kind: isLoopbackIp(ip) ? 'loopback' : 'ip',
             value: ip,
@@ -852,6 +856,7 @@ export function scanShape(input: PluginInput): ShapeScan {
           secretTouches.push({ kind: 'read', value: call, file, line: lineNo })
         }
       }
+      lineOffset += line.length + 1
     }
   }
 
