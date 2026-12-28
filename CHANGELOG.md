@@ -12,7 +12,7 @@ Each release lists **Affects catalog results** first: anything that can change w
 
 #### 影响目录结果
 
-无。
+- **修复非外连字面量的误报（#19）**：跳过首个参数含嵌套调用的 URL 解析占位地址、deny / ask 规则中的 IP 匹配项、本地 `ip route get` 查询参数，以及 Node `BlockList` 中的地址；同一地址在其他位置作为外连目标时仍会报告。
 
 #### 其他
 
@@ -23,7 +23,7 @@ Each release lists **Affects catalog results** first: anything that can change w
 
 #### Affects catalog results
 
-None.
+- **False positives for literals that are not outbound destinations (#19)**: skip URL parser bases following a nested first argument, IP matchers in deny / ask rules, local `ip route get` arguments, and entries in Node `BlockList`; separate outbound uses of the same address are still reported.
 
 #### Other
 
