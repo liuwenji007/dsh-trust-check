@@ -4,7 +4,7 @@ Each release lists **Affects catalog results** first: anything that can change w
 
 `schemaVersion` is the JSON contract version (see [docs/audit-schema.md](docs/audit-schema.md)). It is noted on every release; a bump means the JSON shape or the wording contract broke, or a field became a stable contract.
 
-## Unreleased
+## 0.2.9 — 2026-12-30
 
 `schemaVersion`: 2.
 
